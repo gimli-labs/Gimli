@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" font-family="Georgia, serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4c6577"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c07a4f"/></marker>
+  </defs>
+  <rect width="1200" height="1200" fill="#f7f6f2"/>
+  <text x="600" y="54" text-anchor="middle" font-size="34" fill="#22303a">The MVP bar board</text>
+  <text x="600" y="88" text-anchor="middle" font-size="20" fill="#6b7780" font-style="italic">One small board per barbell. It senses motion, saves it, and sends it to the phone.</text>
+
+  <text x="40" y="134" font-size="17" fill="#6f8ea3" letter-spacing="3">HOW THE PARTS CONNECT</text>
+  <rect x="40" y="150" width="890" height="520" rx="22" fill="#ffffff" stroke="#6f8ea3" stroke-width="2.5"/>
+
+  <g stroke-width="2">
+    <rect x="70" y="180" width="280" height="92" rx="14" fill="#e4ebef" stroke="#6f8ea3"/>
+    <rect x="70" y="290" width="280" height="84" rx="14" fill="#ffffff" stroke="#9aa8b2" stroke-dasharray="8 6"/>
+    <rect x="70" y="392" width="280" height="84" rx="14" fill="#e4ebef" stroke="#6f8ea3"/>
+    <rect x="450" y="180" width="210" height="296" rx="16" fill="#22303a" stroke="#22303a"/>
+    <rect x="740" y="180" width="160" height="128" rx="14" fill="#e4ebef" stroke="#6f8ea3"/>
+    <rect x="740" y="348" width="160" height="128" rx="14" fill="#e4ebef" stroke="#6f8ea3"/>
+    <rect x="70" y="556" width="190" height="88" rx="14" fill="#f6e9e0" stroke="#c07a4f"/>
+    <rect x="410" y="556" width="290" height="88" rx="14" fill="#f6e9e0" stroke="#c07a4f"/>
+    <rect x="780" y="556" width="120" height="88" rx="14" fill="#f6e9e0" stroke="#c07a4f"/>
+  </g>
+  <g text-anchor="middle" fill="#22303a">
+    <text x="210" y="212" font-size="21">Motion sensor</text>
+    <text x="210" y="236" font-size="17" fill="#4a5660">LSM6DSV80X</text>
+    <text x="210" y="259" font-size="16" fill="#4a5660">accelerometer and gyroscope</text>
+    <text x="210" y="323" font-size="21">Barometer (on trial)</text>
+    <text x="210" y="350" font-size="16" fill="#4a5660">rough height of the bar</text>
+    <text x="210" y="425" font-size="21">Flash memory, 16 MB</text>
+    <text x="210" y="452" font-size="16" fill="#4a5660">over an hour of recording</text>
+    <g fill="#e9eef1">
+      <text x="555" y="272" font-size="24">Main chip</text>
+      <text x="555" y="302" font-size="18" fill="#c3d0d8">nRF52840 module</text>
+      <text x="555" y="348" font-size="17" fill="#a9b8c2">reads the sensor,</text>
+      <text x="555" y="371" font-size="17" fill="#a9b8c2">stamps the time,</text>
+      <text x="555" y="394" font-size="17" fill="#a9b8c2">runs Bluetooth and NFC</text>
+    </g>
+    <text x="820" y="236" font-size="21">Antenna</text>
+    <text x="820" y="263" font-size="16" fill="#4a5660">in the module</text>
+    <text x="820" y="404" font-size="21">NFC coil</text>
+    <text x="820" y="431" font-size="16" fill="#4a5660">in the lid</text>
+    <text x="165" y="594" font-size="21">USB-C</text>
+    <text x="165" y="621" font-size="16" fill="#4a5660">charging, laptop</text>
+    <text x="555" y="594" font-size="21">Power chip</text>
+    <text x="555" y="621" font-size="16" fill="#4a5660">nPM1300, charges and regulates</text>
+    <text x="840" y="594" font-size="21">Battery</text>
+    <text x="840" y="621" font-size="16" fill="#4a5660">400 mAh</text>
+  </g>
+  <g stroke="#4c6577" stroke-width="3" fill="none">
+    <line x1="350" y1="226" x2="448" y2="226" marker-end="url(#a)"/>
+    <line x1="350" y1="332" x2="448" y2="332" marker-end="url(#a)" stroke-dasharray="8 6"/>
+    <line x1="352" y1="434" x2="448" y2="434" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="660" y1="244" x2="738" y2="244" marker-end="url(#a)"/>
+    <line x1="660" y1="412" x2="738" y2="412" marker-end="url(#a)"/>
+    <line x1="900" y1="244" x2="988" y2="244" marker-end="url(#a)"/>
+    <line x1="988" y1="412" x2="902" y2="412" marker-end="url(#a)"/>
+  </g>
+  <g stroke="#c07a4f" stroke-width="3" fill="none">
+    <line x1="260" y1="600" x2="408" y2="600" marker-end="url(#p)"/>
+    <line x1="702" y1="600" x2="778" y2="600" marker-start="url(#p)" marker-end="url(#p)"/>
+    <line x1="555" y1="556" x2="555" y2="479" marker-end="url(#p)"/>
+  </g>
+  <g font-size="16" text-anchor="middle" fill="#4c6577" font-style="italic">
+    <text x="398" y="216">SPI</text><text x="398" y="322">I2C</text><text x="398" y="424">QSPI</text>
+    <text x="334" y="590" fill="#c07a4f">5 V</text>
+    <text x="570" y="524" fill="#c07a4f" text-anchor="start">3.3 V, also feeds the sensors and flash</text>
+  </g>
+
+  <!-- phone -->
+  <rect x="990" y="180" width="170" height="296" rx="28" fill="#22303a"/>
+  <rect x="1045" y="194" width="60" height="12" rx="6" fill="#4a5a66"/>
+  <text x="1075" y="250" text-anchor="middle" font-size="18" fill="#e9eef1">Bluetooth</text>
+  <text x="1075" y="274" text-anchor="middle" font-size="16" fill="#a9b8c2">motion data</text>
+  <text x="1075" y="330" text-anchor="middle" font-size="22" fill="#e9eef1">Gimli app</text>
+  <text x="1075" y="408" text-anchor="middle" font-size="18" fill="#e9eef1">NFC</text>
+  <text x="1075" y="432" text-anchor="middle" font-size="16" fill="#a9b8c2">tap to Connect</text>
+  <!-- key -->
+  <g font-size="16" fill="#4a5660">
+    <line x1="960" y1="566" x2="1000" y2="566" stroke="#4c6577" stroke-width="3"/><text x="1012" y="571">data</text>
+    <line x1="960" y1="600" x2="1000" y2="600" stroke="#c07a4f" stroke-width="3"/><text x="1012" y="605">power</text>
+    <line x1="960" y1="634" x2="1000" y2="634" stroke="#9aa8b2" stroke-width="3" stroke-dasharray="8 6"/><text x="1012" y="639">keep if it helps</text>
+  </g>
+
+  <!-- layout -->
+  <text x="40" y="724" font-size="17" fill="#6f8ea3" letter-spacing="3">BOARD LAYOUT, FROM ABOVE</text>
+  <rect x="70" y="770" width="440" height="275" rx="16" fill="#3f5f55"/>
+  <g fill="#f7f6f2" stroke="#c9b27a" stroke-width="4"><circle cx="94" cy="794" r="10"/><circle cx="94" cy="1021" r="10"/><circle cx="486" cy="794" r="10"/><circle cx="486" cy="1021" r="10"/></g>
+  <rect x="58" y="858" width="84" height="98" rx="10" fill="#c9ced2"/><text x="100" y="913" text-anchor="middle" font-size="17" fill="#22303a">USB-C</text>
+  <rect x="168" y="874" width="66" height="66" rx="5" fill="#22303a"/><text x="201" y="913" text-anchor="middle" font-size="16" fill="#e9eef1">Power</text>
+  <rect x="254" y="886" width="42" height="42" rx="4" fill="#c07a4f"/>
+  <text x="275" y="866" text-anchor="middle" font-size="16" fill="#f7f6f2">Motion</text>
+  <rect x="238" y="966" width="74" height="48" rx="5" fill="#22303a"/><text x="275" y="996" text-anchor="middle" font-size="16" fill="#e9eef1">Flash</text>
+  <rect x="190" y="796" width="30" height="30" rx="4" fill="none" stroke="#f7f6f2" stroke-width="2" stroke-dasharray="5 4"/><text x="230" y="817" font-size="16" fill="#f7f6f2">Barometer</text>
+  <rect x="340" y="849" width="170" height="116" rx="6" fill="#c9ced2"/><rect x="468" y="849" width="42" height="116" rx="6" fill="#e9dcae"/>
+  <text x="404" y="903" text-anchor="middle" font-size="17" fill="#22303a">Main chip</text><text x="404" y="925" text-anchor="middle" font-size="16" fill="#4a5660">module</text>
+  <text x="489" y="907" text-anchor="middle" font-size="16" fill="#22303a" transform="rotate(-90 489 907)" dy="5">Antenna</text>
+  <g stroke="#6b7780" stroke-width="1.5"><line x1="70" y1="1066" x2="510" y2="1066"/><line x1="70" y1="1058" x2="70" y2="1074"/><line x1="510" y1="1058" x2="510" y2="1074"/><line x1="530" y1="770" x2="530" y2="1045"/><line x1="522" y1="770" x2="538" y2="770"/><line x1="522" y1="1045" x2="538" y2="1045"/></g>
+  <text x="290" y="1090" text-anchor="middle" font-size="17" fill="#4a5660">about 40 mm</text>
+  <text x="552" y="907" text-anchor="middle" font-size="17" fill="#4a5660" transform="rotate(-90 552 907)">about 25 mm</text>
+  <g font-size="17" fill="#4a5660">
+    <text x="70" y="1126">Motion sensor in the middle, away from the screws.</text>
+    <text x="70" y="1150">No copper or steel near the antenna end.</text>
+    <text x="70" y="1174">The battery sits under the board.</text>
+  </g>
+
+  <!-- on the bar -->
+  <text x="630" y="724" font-size="17" fill="#6f8ea3" letter-spacing="3">WHERE IT SITS ON THE BAR</text>
+  <rect x="630" y="899" width="250" height="18" fill="#8b969e"/>
+  <rect x="880" y="876" width="24" height="64" rx="4" fill="#5d6a74"/>
+  <rect x="904" y="888" width="256" height="40" rx="6" fill="#a9b4bb"/>
+  <rect x="914" y="790" width="34" height="236" rx="8" fill="#3b4650"/>
+  <rect x="954" y="826" width="24" height="164" rx="7" fill="#5d6a74"/>
+  <rect x="790" y="864" width="76" height="34" rx="8" fill="#c07a4f"/>
+  <rect x="800" y="896" width="56" height="26" rx="6" fill="none" stroke="#c07a4f" stroke-width="5"/>
+  <line x1="828" y1="864" x2="800" y2="808" stroke="#c07a4f" stroke-width="2"/>
+  <text x="760" y="774" text-anchor="middle" font-size="19" fill="#c07a4f">Gimli clamps here,</text>
+  <text x="760" y="798" text-anchor="middle" font-size="19" fill="#c07a4f">on the shaft</text>
+  <text x="716" y="950" text-anchor="middle" font-size="18" fill="#22303a">Shaft</text>
+  <text x="716" y="973" text-anchor="middle" font-size="16" fill="#4a5660">turns with the hands</text>
+  <text x="1076" y="958" text-anchor="middle" font-size="18" fill="#22303a">Sleeve</text>
+  <text x="1076" y="981" text-anchor="middle" font-size="16" fill="#4a5660">spins freely</text>
+  <text x="931" y="1050" text-anchor="middle" font-size="16" fill="#4a5660">plates</text>
+  <g font-size="17" fill="#4a5660">
+    <text x="630" y="1126">On the sleeve, the sensor would spin with the plates.</text>
+    <text x="630" y="1150">The antenna and NFC coil face away from the steel.</text>
+    <text x="630" y="1174">Concept drawing. Measure the gap to the rack first.</text>
+  </g>
+</svg>
