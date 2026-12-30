@@ -43,7 +43,7 @@ async def record(args):
 
     path = output_path(args.exercise, args.lifter)
     with path.open("w", newline="") as f:
-        f.write(f"# exercise={args.exercise} lifter={args.lifter} weight={args.weight}\n")
+        f.write(f"# exercise={args.exercise} lifter={args.lifter} weight={args.weight} reps={args.reps}\n")
         writer = csv.writer(f)
         writer.writerow(["t"] + FIELDS)
         start = time.monotonic()
@@ -74,6 +74,7 @@ def main():
     parser.add_argument("--exercise", required=True, help="e.g. bench_press, back_squat, deadlift")
     parser.add_argument("--lifter", required=True, help="e.g. hardik, saba")
     parser.add_argument("--weight", default="", help="bar weight in lb (optional)")
+    parser.add_argument("--reps", type=int, required=True, help="how many reps you'll do; correct the file's first line if it changes")
     try:
         asyncio.run(record(parser.parse_args()))
     except KeyboardInterrupt:

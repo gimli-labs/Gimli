@@ -109,7 +109,7 @@ python reader.py
 Record a set for training (writes `ml/data/raw/<timestamp>_<exercise>_<lifter>.csv`):
 
 ```bash
-python record.py --exercise bench_press --lifter hardik --weight 135
+python record.py --exercise bench_press --lifter hardik --weight 135 --reps 8
 ```
 
 Press Ctrl+C to stop recording. Run these from the Mac's **Terminal app**: macOS will ask to allow Bluetooth for Terminal the first time. (They can't use Bluetooth when started by Claude Code's own shell; macOS refuses it there.)
