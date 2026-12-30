@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Gimli prototype board</title>
+<meta name="claude:search" content="Interactive digital copy of a hand-wired barbell motion sensor board. Flip between the top and underside, click a wire to cut it, switch power sources on and off, and watch whether the sensor still streams. Includes the parts list and full wiring table. A green circuit board drawing leads the page. Also known as a digital twin, wiring diagram or circuit simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101614);--ink:light-dark(#14201b,#eaf1ed);--soft:light-dark(#53625b,#a3b3ab);--line:light-dark(#d5ddd9,#2c3833);--pcb:#0f5a40;--pcb2:#0b4833;--red:light-dark(#c4262e,#ff6b6b);--ok:light-dark(#0f6a49,#6fd3a6);--field:light-dark(#eef3f0,#18211d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:650}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 16px;font-weight:650}
+p{margin:0 0 12px;max-width:66ch}.soft{color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+#board{display:block;width:100%;height:auto;border-radius:14px;touch-action:manipulation}
+.wire{cursor:pointer}.wire:focus-visible{outline:none}.wire:focus-visible .hit{stroke:#fff9;}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;color:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+button[aria-pressed=true]{background:var(--pcb);border-color:var(--pcb);color:#fff}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+label.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);cursor:pointer}
+label.sw input{width:24px;height:24px;accent-color:var(--pcb);flex:none}
+label.sl{display:block;padding:10px 0;border-bottom:1px solid var(--line)}label.sl span{display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:32px;accent-color:var(--pcb)}
+#state{font-size:28px;line-height:1.15;font-weight:650;letter-spacing:-.01em;margin:0 0 6px;color:var(--ok)}#state.off{color:var(--red)}
+#notes{margin:0 0 14px;padding-left:20px}#notes li{margin-bottom:4px}#notes .bad{color:var(--red);font-weight:600}
+.stream{background:var(--pcb);color:#fff}.stream .soft{color:#cfe5da}
+#plot{width:100%;height:170px;display:block}
+#line{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;margin-top:10px;min-height:42px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+.stream .sl{border-color:#ffffff33}.stream input[type=range]{accent-color:#fff}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--soft)}
+.dot{display:inline-block;width:26px;height:6px;border-radius:3px;margin-right:8px;vertical-align:middle;border:1px solid #0003}
+.warn{background:var(--field)}.warn ol{margin:0;padding-left:22px}.warn li{margin-bottom:14px;max-width:80ch}
+@media(max-width:860px){.bench,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+</style></head><body>
+<div class="band"><div class="in">
+<h1>Gimli prototype board</h1>
+<p class="soft">Traced from photos of the real board. Click a wire to cut it or reconnect it, and see what stops working.</p>
+<div class="bench">
+ <div>
+  <div class="row" role="group" aria-label="View"><button id="vTop" aria-pressed="true">Top</button><button id="vUnder" aria-pressed="false">Underside</button><button id="fix">Reconnect all wires</button></div>
+  <svg id="board" viewBox="50 18 520 404" role="group" aria-label="Circuit board with clickable wires"></svg>
+  <p id="hint" class="soft" style="margin-top:10px" aria-live="polite">Hover or tap a wire to see what it connects.</p>
+ </div>
+ <div>
+  <p id="state" aria-live="polite"></p>
+  <ul id="notes"></ul>
+  <label class="sw" for="sw">Slide switch on<input type="checkbox" id="sw" checked></label>
+  <label class="sw" for="uc">USB plugged into the blue charger<input type="checkbox" id="uc"></label>
+  <label class="sw" for="ue">USB plugged into the black ESP32<input type="checkbox" id="ue"></label>
+  <label class="sl" for="bat"><span>Battery voltage <b id="batv"></b></span><input type="range" id="bat" min="2.8" max="4.2" step="0.05" value="3.9"></label>
+  <p class="soft" style="margin-top:10px">Voltages are estimates from typical parts, not measurements of your board.</p>
+ </div>
+</div></div></div>
+
+<div class="band stream"><div class="in">
+<h2>What the board would send</h2>
+<svg id="plot" role="img" aria-label="Vertical acceleration over the last six seconds"></svg>
+<div id="line"></div>
+<div class="two">
+ <label class="sl" for="rep"><span>Seconds per rep <b id="repv"></b></span><input type="range" id="rep" min="1" max="6" step="0.1" value="3"></label>
+ <label class="sl" for="rom"><span>Range of motion <b id="romv"></b></span><input type="range" id="rom" min="0" max="80" step="1" value="50"></label>
+</div>
+<p class="soft" style="margin-top:12px">Made-up rep motion in the board's real packet format: 10 numbers, 40 bytes, about 156 times a second.</p>
+</div></div>
+
+<div class="band"><div class="in"><h2>Parts</h2><table class="stack"><thead><tr><th>Part</th><th>What it does</th><th>How sure</th></tr></thead><tbody id="parts"></tbody></table></div></div>
+<div class="band" style="padding-top:0"><div class="in"><h2>Wiring</h2><table class="stack"><thead><tr><th>Wire</th><th>From</th><th>To</th><th>Holes</th></tr></thead><tbody id="wires"></tbody></table></div></div>
+
+<div class="band warn"><div class="in"><h2>Check these on the real board</h2><ol>
+<li><b>Don't plug USB into the ESP32 while the switch is on.</b> The battery and the ESP32's 5V pin share one line, so 5V from USB may reach the battery without going through the charger. Turn the switch off first.</li>
+<li><b>GND and SCL nearly touch on the purple sensor.</b> A leftover piece of wire points from the GND joint to the SCL joint. The board was working when tested, so they weren't shorted then, but a knock could join them and stop the sensor. Trim it.</li>
+<li><b>The battery only charges with the switch on.</b> The switch sits between the battery and the charger. Charging this way also keeps the ESP32 running, so the charger may not detect a full battery properly.</li>
+<li><b>Confirm the battery's polarity before reconnecting it.</b> From the wiring, the upper screw is negative (black) and the lower one is positive (red). The photos don't show which battery lead goes into which screw.</li>
+</ol></div></div>
+
+<script>{
+const $=i=>document.getElementById(i), NS=20, cols='ABCDEFGHIJKLMNOPQRSTUVWX';
+const parts=[
+ ['GY-BNO08X (purple)','Motion sensor: orientation, acceleration and rotation','Read from the label. Exact chip (BNO080, 085 or 086) not visible'],
+ ['ESP32-C3 SuperMini (black)','Small computer with Bluetooth. Reads the sensor and sends the data','Read from the board and its pin labels'],
+ ['USB-C battery charger (blue)','Charges the battery and protects it','Looks like a standard TP4056 board with protection. Chip markings not readable'],
+ ['JLJLUP LP103665 battery','3.7 V, 3000 mAh, 11.1 Wh lithium polymer','Read from the label'],
+ ['Slide switch','Connects the battery to everything else','Seen in the photo'],
+ ['2-screw green terminal','Where the battery wires attach','Seen in the photo'],
+ ['Perfboard, 24 by 18 holes','Holds it together. Marked 22402A-18','Read from the board'],
+];
+const wires=[
+ {id:'bat',c:'#e0313b',n:'Red 1',from:'Battery + (lower screw)',to:'Switch, middle pin',p:['X4','V5','V10','W18']},
+ {id:'sw',c:'#e0313b',n:'Red 2',from:'Switch, side pin',to:'Charger B+',p:['V18','V14','T10']},
+ {id:'v5',c:'#e0313b',n:'Red 3',from:'Charger OUT+',to:'ESP32 5V',p:['U10','U3','S1','N1']},
+ {id:'bn',c:'#5b4a40',n:'Brown 1',from:'Battery − (upper screw)',to:'Charger B−',p:['X6','X9','Q10']},
+ {id:'ge',c:'#5b4a40',n:'Brown 2',from:'Charger OUT−',to:'ESP32 GND',p:['P10','P4','N2']},
+ {id:'gs',c:'#5b4a40',n:'Brown 3',from:'Charger OUT−',to:'Sensor GND',p:['P10','Q15','M14']},
+ {id:'v3',c:'#e0313b',n:'Red 4',from:'ESP32 3.3V',to:'Sensor VCC',p:['N3','N14']},
+ {id:'scl',c:'#2563eb',n:'Blue',from:'Sensor SCL',to:'ESP32 GPIO9',p:['L14','H5']},
+ {id:'sda',c:'#e2b714',n:'Yellow',from:'Sensor SDA',to:'ESP32 GPIO8',p:['K14','G15','E12','E6','H4']},
+];
+const cut=new Set(); let under=false;
+const at=h=>{const i=cols.indexOf(h[0]),r=+h.slice(1);return[80+(under?i:23-i)*NS,50+(18-r)*NS]};
+const box=(a,b,fill,pad=12)=>{const[x1,y1]=at(a),[x2,y2]=at(b),x=Math.min(x1,x2)-pad,y=Math.min(y1,y2)-pad;return`<rect x="${x}" y="${y}" width="${Math.abs(x2-x1)+2*pad}" height="${Math.abs(y2-y1)+2*pad}" rx="4" fill="${fill}"/>`};
+const txt=(h,s,dx=0,dy=0,size=11,a='middle',f='#fff')=>{const[x,y]=at(h);return`<text x="${x+(under?-dx:dx)}" y="${y+dy}" font-size="${size}" text-anchor="${a}" fill="${f}">${s}</text>`};
+const path=ps=>{const q=ps.map(at);if(q.length<3)return'M'+q.join('L');let d='M'+q[0];for(let i=1;i<q.length-1;i++){const e=i===q.length-2?q[i+1]:[(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2];d+=`Q${q[i]} ${e}`}return d};
+function drawParts(){
+ const pin=(h,s,dy)=>{const[x,y]=at(h);return`<circle cx="${x}" cy="${y}" r="5" fill="#d9dee0"/>`+(s?`<text x="${x}" y="${y+dy}" font-size="7.5" text-anchor="middle" fill="#fff">${s}</text>`:'')};
+ const side=(h,s,dir)=>{const[x,y]=at(h),k=under?-dir:dir;return`<circle cx="${x}" cy="${y}" r="5" fill="#d9dee0"/><text x="${x+k*9}" y="${y+3}" font-size="9" text-anchor="${k>0?'start':'end'}" fill="#fff">${s}</text>`};
+ let o=box('N14','E18','#6a2c78')+box('M17','K18','#1a1420',5).replace(/x="[\d.]+"/,m=>m)+txt('H18','GY-BNO08X',0,2,12);
+ [['N14','VCC'],['M14','GND'],['L14','SCL'],['K14','SDA'],['J14','ADO'],['I14','CS'],['H14','INT'],['G14','RST'],['F14','PS1'],['E14','PS0']].forEach(([h,s])=>o+=pin(h,s,-10));
+ o+=box('N1','H8','#15181a');const[ex,ey]=at('K1');o+=`<rect x="${ex-22}" y="${ey-22}" width="44" height="40" rx="5" fill="#b9bec1"/>`+txt('K7','ESP32-C3',0,-8,11)+txt('K6','SuperMini',0,-14,10);
+ ['5V','GND','3V3','4','3','2','1','0'].forEach((s,i)=>o+=side('N'+(i+1),s,1));['5','6','7','8','9','10','20','21'].forEach((s,i)=>o+=side('H'+(i+1),s,-1));
+ o+=box('U1','P10','#17599a');const[cx,cy]=at('S1');o+=`<rect x="${cx-12}" y="${cy-22}" width="44" height="40" rx="5" fill="#b9bec1"/>`.replace(cx-12,under?cx-32:cx-12)+txt('S6','Charger',10,0,12);
+ [['U10','OUT+'],['T10','B+'],['Q10','B−'],['P10','OUT−']].forEach(([h,s],i)=>o+=pin(h,s,i%2?32:20));
+ o+=box('X18','V18','#c9ced0',9);const[sx,sy]=at('W18'),k=$('sw').checked===!under?1:-1;o+=`<rect x="${sx-15}" y="${sy-5}" width="30" height="10" fill="#333"/><rect x="${sx+(k>0?1:-13)}" y="${sy-5}" width="12" height="10" fill="#eee"/>`;
+ o+=box('X3','X7','#35c24a',13);const[tx,t6]=at('X6'),[,t4]=at('X4');o+=`<circle cx="${tx}" cy="${t6}" r="9" fill="#24402b"/><circle cx="${tx}" cy="${t4}" r="9" fill="#24402b"/><text x="${tx}" y="${t6+4}" font-size="13" text-anchor="middle" fill="#fff">−</text><text x="${tx}" y="${t4+5}" font-size="13" text-anchor="middle" fill="#fff">+</text>`;
+ return o}
+function draw(){
+ let holes='';for(const c of cols)for(let r=1;r<=18;r++){const[x,y]=at(c+r);holes+=`M${x-3.5} ${y}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0`}
+ const ws=wires.map(w=>{const d=path(w.p),x=cut.has(w.id),[a,b]=[w.p[0],w.p.at(-1)].map(at);
+  return`<g class="wire" data-id="${w.id}" tabindex="0" role="button" aria-pressed="${x}" aria-label="${w.n} wire, ${w.from} to ${w.to}${x?', cut':''}"><title>${w.n}: ${w.from} to ${w.to}</title><path class="hit" d="${d}" fill="none" stroke="transparent" stroke-width="16"/>${x?'':`<path d="${d}" fill="none" stroke="#0006" stroke-width="8" stroke-linecap="round"/>`}<path d="${d}" fill="none" stroke="${w.c}" stroke-width="${x?2:5}" stroke-linecap="round" ${x?'stroke-dasharray="2 8"':''}/><circle cx="${a[0]}" cy="${a[1]}" r="4" fill="#e8ecee"/><circle cx="${b[0]}" cy="${b[1]}" r="4" fill="#e8ecee"/></g>`}).join('');
+ $('board').innerHTML=`<rect x="50" y="18" width="520" height="404" fill="var(--pcb)"/><path d="${holes}" fill="var(--pcb2)" stroke="#b9c9c0" stroke-width="1.6"/><g ${under?'opacity=".38"':''}>${drawParts()}</g><g ${under?'':'opacity=".82"'}>${ws}</g>`;
+}
+function solve(){
+ const ok=i=>!cut.has(i),S=$('sw').checked,UC=$('uc').checked,UE=$('ue').checked,V=+$('bat').value;
+ const pack=ok('bat')&&ok('bn')&&S&&ok('sw'), battGround=ok('ge'), notes=[];
+ let vin=0,src='';
+ if(UE){vin=5;src='USB'}else if(ok('v5')&&battGround){if(pack){vin=UC?Math.max(V,4):V;src=UC?'the charger and battery':'the battery'}else if(UC){vin=4.2;src='the charger alone'}}
+ const v3=Math.min(3.3,Math.max(0,vin-.15)),esp=v3>=3;
+ const why=['v3','gs','ge','scl','sda'].filter(i=>!ok(i)),sensor=esp&&!why.length;
+ if(!vin){const m=!S?'the switch is off':wires.filter(w=>['bat','sw','v5','bn','ge'].includes(w.id)&&!ok(w.id)).map(w=>w.n+' is cut').join(' and ');notes.push('No power reaches the ESP32 because '+m+'.')}
+ else if(!esp)notes.push('Battery too low. The ESP32 gets about '+v3.toFixed(2)+' V and needs at least 3.0 V.');
+ else{notes.push('ESP32 running from '+src+', about '+v3.toFixed(2)+' V after its regulator.');
+  if(!sensor)notes.push('The sensor can\'t be read: '+why.map(i=>wires.find(w=>w.id===i)).map(w=>w.n+' ('+w.from+' to '+w.to+')').join(', ')+' is cut.');
+  if(src==='the charger alone')notes.push('With no battery connected, the charger may not hold a steady voltage.')}
+ if(UC)notes.push(pack?'Battery is charging.':'Battery is not charging: it\'s disconnected from the charger.');
+ const bad=[];if(UE&&pack&&ok('v5')&&battGround)bad.push('5V from USB may reach the battery without going through the charger. Turn the switch off.');
+ $('state').textContent=sensor?'Streaming':esp?'On, but no sensor':'Off';$('state').className=sensor?'':'off';
+ $('notes').replaceChildren(...[...bad.map(t=>[t,1]),...notes.map(t=>[t,0])].map(([t,b])=>{const l=document.createElement('li');l.textContent=t;if(b)l.className='bad';return l}));
+ $('batv').textContent=V.toFixed(2)+' V';$('repv').textContent=(+$('rep').value).toFixed(1)+' s';$('romv').textContent=$('rom').value+' cm';
+ return sensor}
+let live=false,phase=0,last=0,buf=[],stamp=0;
+const refresh=()=>{draw();live=solve();save()};
+const toggle=id=>{cut.has(id)?cut.delete(id):cut.add(id);refresh();tell(id);$('board').querySelector(`[data-id=${id}]`).focus({preventScroll:true})};
+const tell=id=>{const w=wires.find(w=>w.id===id);$('hint').textContent=`${w.n}: ${w.from} to ${w.to}.${cut.has(id)?' Cut.':''}`};
+const wid=e=>e.target.closest?.('.wire')?.dataset.id;
+$('board').addEventListener('click',e=>{const i=wid(e);if(i)toggle(i)});
+$('board').addEventListener('pointerover',e=>{const i=wid(e);if(i)tell(i)});
+$('board').addEventListener('keydown',e=>{const i=wid(e);if(i&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(i)}});
+const view=u=>{under=u;$('vTop').setAttribute('aria-pressed',!u);$('vUnder').setAttribute('aria-pressed',u);refresh()};
+$('vTop').onclick=()=>view(false);$('vUnder').onclick=()=>view(true);$('fix').onclick=()=>{cut.clear();refresh()};
+const ids=['sw','uc','ue','bat','rep','rom'];ids.forEach(i=>$(i).addEventListener('input',refresh));
+const state=()=>({cut:[...cut],under,v:ids.map(i=>$(i).type==='checkbox'?$(i).checked:$(i).value)});
+function save(){window.claude?.hot?.snapshot?.(state)}
+const f=v=>(v<0?'−':'+')+Math.abs(v).toFixed(2);
+function tick(t){
+ const dt=Math.min(.1,(t-last)/1000);last=t;const T=+$('rep').value,R=$('rom').value/100,w=2*Math.PI/T;phase+=w*dt;
+ const tilt=R?.07:0,ang=tilt*Math.sin(phase),az=-R/2*w*w*Math.cos(phase),gx=tilt*w*Math.cos(phase);
+ buf.push([t,live?az:null]);while(buf.length&&buf[0][0]<t-6000)buf.shift();
+ if(t-stamp>120){stamp=t;
+  $('line').textContent=live?`Quat (${f(Math.sin(ang/2))}, +0.00, +0.00, ${f(Math.cos(ang/2))})  Accel (+0.00, +0.00, ${f(az)}) m/s²  Gyro (${f(gx)}, +0.00, +0.00) rad/s`:'No data. The board isn\'t streaming.';
+  const W=$('plot').clientWidth,H=170,m=Math.max(2,...buf.map(b=>Math.abs(b[1]||0)))*1.15,y=v=>H/2-v/m*(H/2-6);let d='',pen=false;
+  for(const[a,v]of buf){if(v===null){pen=false;continue}d+=(pen?'L':'M')+(W-(t-a)/6000*W).toFixed(1)+' '+y(v).toFixed(1);pen=true}
+  $('plot').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('plot').innerHTML=`<path d="M0 ${H/2}H${W}" stroke="#fff5"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><text x="0" y="14" font-size="13" fill="#cfe5da">Vertical acceleration, ±${m.toFixed(1)} m/s², last 6 seconds</text>`}
+ requestAnimationFrame(tick)}
+$('parts').innerHTML=parts.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('wires').innerHTML=wires.map(w=>`<tr><td><span class="dot" style="background:${w.c}"></span>${w.n}</td><td>${w.from}</td><td>${w.to}</td><td>${w.p[0]} to ${w.p.at(-1)}</td></tr>`).join('');
+const boot=s=>{if(s?.v){s.cut.forEach(i=>cut.add(i));under=s.under;ids.forEach((i,k)=>{$(i).type==='checkbox'?$(i).checked=s.v[k]:$(i).value=s.v[k]})}view(under);requestAnimationFrame(tick)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}</script></body></html>
