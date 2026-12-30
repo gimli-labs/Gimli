@@ -20,6 +20,7 @@ __pycache__/
 .ipynb_checkpoints/
 ml/data/raw/*
 !ml/data/raw/.gitkeep
+ml/data/simulated*/
 
 # LaTeX
 *.aux
